@@ -35,19 +35,19 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. Module 1 : Architecture: I created an inner function using @retry to manage Gemini API calls and retries. The outer function handles the overall execution time and raises GeminiAPIError if all retry attempts fail.
+1. Module 1 : I created an inner function using @retry to manage Gemini API calls and retries. The outer function handles the overall execution time and raises GeminiAPIError if all retry attempts fail.
 
 2. Module 2: I implemented RAG over the finance handbook. split_into_rules() extracts exactly 12 rules, search() retrieves the five most relevant passages using cosine distance, and found_rule_ids() uses plain Python to ensure that only rule IDs returned by the search can appear as citations. I tested this using FIN-099, a made-up rule, and verified that it produces no citation.
 
 3.
 
-4. Module 1 : On failure/limits: I used Tenacity to automatically retry failed API calls up to 3 times, with exponential backoff (1s and 2s waits). If all attempts fail, GeminiAPIError is raised, which handler.py converts into a friendly message.
+4. Module 1 : I used Tenacity to automatically retry failed API calls up to 3 times, with exponential backoff (1s and 2s waits). If all attempts fail, GeminiAPIError is raised, which handler.py converts into a friendly message.
 
-5. Module 1 : Data to model: Gemini receives only the user's current message and the system instruction. Employee IDs, names and conversation history are not passed to the model in this module.
+5. Module 1 : Gemini receives only the user's current message and the system instruction. Employee IDs, names and conversation history are not passed to the model in this module.
 
 6. Module 2: The handbook search uses vector embeddings and cosine distance through ChromaDB to perform semantic search. It retrieves the TOP_K = 5 closest passages, calculating similarity as 1 - cosine_distance, clamped between 0 and 1. It also uses a Python set in found_rule_ids() to efficiently check whether a rule ID was actually returned by the search, while preserving first-mention order.
 
-7. Module 1 : Cost and speed: I tracked token usage directly from Gemini's response: 44 input tokens and 38 output tokens, making 82 tokens in total. I also measured the overall execution time which lies between 1-2 seconds, including API calls and retry delays.
+7. Module 1 : I tracked token usage directly from Gemini's response: 44 input tokens and 38 output tokens, making 82 tokens in total. I also measured the overall execution time which lies between 1-2 seconds, including API calls and retry delays.
 
 8. Module 1 : I implemented call_gemini() by following the G.U.I.D.E. workflow. I completed 6 requirement-verification questions, documented 5 functional requirements and 2 guardrails, planned changes across 1 file and 7 steps, ran 6 unit tests, CLI and 7 integration checks, documented decisions in audit.md, and committed the work after checking for exposed API keys.
 Module 2: I implemented three functions for RAG: regex-based handbook parsing, semantic vector search using ChromaDB, and citation validation using plain Python. I followed the G.U.I.D.E. workflow, starting with requirements verification and execution planning, followed by implementation, automated testing, end-to-end verification and Git commit.
