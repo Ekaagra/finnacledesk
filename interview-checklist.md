@@ -47,6 +47,6 @@ For each question, write two or three sentences in your own words, with one real
 
 6.
 
-7. Module 1 : Cost and speed: I tracked token usage directly from Gemini's response: 44 input tokens and 38 output tokens, making 82 tokens in total. I also measured the overall execution time, including API calls and retry delays.
+7. Module 1 : Cost and speed: I tracked token usage directly from Gemini's response: 44 input tokens and 38 output tokens, making 82 tokens in total. I also measured the overall execution time which lies between 1-2 seconds, including API calls and retry delays.
 
 8. Module 1 : What I built and how: I implemented call_gemini() by following the G.U.I.D.E. workflow. I completed 6 requirement-verification questions, documented 5 functional requirements and 2 guardrails, planned changes across 1 file and 7 steps, ran 6 unit tests, CLI and 7 integration checks, documented decisions in audit.md, and committed the work after checking for exposed API keys.
