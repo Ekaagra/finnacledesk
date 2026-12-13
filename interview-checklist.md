@@ -35,19 +35,23 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. Module 1 : I created an inner function using @retry to manage Gemini API calls and retries. The outer function handles the overall execution time and raises GeminiAPIError if all retry attempts fail.
-
-2. Module 2: I implemented RAG over the finance handbook. split_into_rules() extracts exactly 12 rules, search() retrieves the five most relevant passages using cosine distance, and found_rule_ids() uses plain Python to ensure that only rule IDs returned by the search can appear as citations. I tested this using FIN-099, a made-up rule, and verified that it produces no citation.
-
-3.
-
-4. Module 1 : I used Tenacity to automatically retry failed API calls up to 3 times, with exponential backoff (1s and 2s waits). If all attempts fail, GeminiAPIError is raised, which handler.py converts into a friendly message.
-
-5. Module 1 : Gemini receives only the user's current message and the system instruction. Employee IDs, names and conversation history are not passed to the model in this module.
-
-6. Module 2: The handbook search uses vector embeddings and cosine distance through ChromaDB to perform semantic search. It retrieves the TOP_K = 5 closest passages, calculating similarity as 1 - cosine_distance, clamped between 0 and 1. It also uses a Python set in found_rule_ids() to efficiently check whether a rule ID was actually returned by the search, while preserving first-mention order.
-
-7. Module 1 : I tracked token usage directly from Gemini's response: 44 input tokens and 38 output tokens, making 82 tokens in total. I also measured the overall execution time which lies between 1-2 seconds, including API calls and retry delays.
-
-8. Module 1 : I implemented call_gemini() by following the G.U.I.D.E. workflow. I completed 6 requirement-verification questions, documented 5 functional requirements and 2 guardrails, planned changes across 1 file and 7 steps, ran 6 unit tests, CLI and 7 integration checks, documented decisions in audit.md, and committed the work after checking for exposed API keys.
-Module 2: I implemented three functions for RAG: regex-based handbook parsing, semantic vector search using ChromaDB, and citation validation using plain Python. I followed the G.U.I.D.E. workflow, starting with requirements verification and execution planning, followed by implementation, automated testing, end-to-end verification and Git commit.
+1. 
+Module 1 : Architecture: Inner function with @retry handles API calls and retries; outer function tracks total time and converts retry exhaustion to GeminiAPIError.
+Module 3a : The design separates concerns for security: the MCP server (server.py) hosts the tool and reads private data, the runtime layer (mcp_runtime.py) injects the authenticated employee ID into each request's metadata, the handler (handler.py) orchestrates the AI model's work, and the AI model (Gemini) only sees the tool's description and writes its arguments. This separation means the model can't bypass security by crafting clever arguments—it has no input field to exploit.
+2. 
+Module 2 : How do you know the AI's answer is right? I ran the locked test suite which verifies that split_into_rules() extracts exactly 12 rules with correct boundaries, search() returns passages sorted by cosine similarity score, and found_rule_ids() filters out hallucinated rule IDs like FIN-099 that weren't in the search results.
+3. 
+Module 3a : The agent cannot name an employee in the tool call. This is enforced by giving get_my_expense_claims a Pydantic input model with zero fields (just pass in the class body). The model sees an empty inputSchema, so it has no parameter to populate. The tool reads asker_id from ctx.request_context.meta using getattr(), which the desk sets from the authenticated session—never from the model's output.
+4. 
+Module 1 : On failure/limits: Tenacity retries automatically 3 times with exponential backoff (1s, 2s, 4s max wait); after 3 failures raises GeminiAPIError which handler.py converts to a friendly message.
+5. 
+Module 1 : Data to model: Only the user's message text and system instruction go to Gemini; no employee IDs, names, or history (Module 1 ignores history).
+Module 3a : The model sees: (1) the tool's name and docstring describing what it returns, (2) an empty inputSchema (no parameters), and (3) the JSON result after the tool runs (the asker's claims only). It never sees asker_id, other employees' data, or the metadata object. This is correct: the model needs the tool's output to answer questions, but must not control whose data it retrieves.
+6. 
+Module 2 : Which data structure or algorithm does your system rely on, and why? ChromaDB's HNSW (Hierarchical Navigable Small World) index with cosine similarity, because it efficiently finds the nearest neighbors in high-dimensional embedding space, allowing semantic search over the 768-dimension Gemini vectors to retrieve relevant handbook rules in under 1 second.
+7. 
+Module 1 : Cost and speed: One answer costs based on token counts (44 input + 38 output = 82 tokens in test); typical response takes 1-2 seconds including network round trip.
+8. 
+Module 1 : What I built and how: Implemented call_gemini() following G.U.I.D.E. workflow: asked 6 questions about edge cases, wrote requirements with 5 FRs and 2 guardrails, planned execution (1 file, 7 steps), implemented with retry decorator, tested (6 unit tests + CLI + 7 integration checks), documented every decision in audit.md, committed with clean key check.
+Module 2 : What did you build, and how did you work? I built three functions implementing RAG (retrieval-augmented generation): regex-based handbook parsing, vector similarity search, and citation validation; following the G.U.I.D.E. classroom workflow with requirements questions, execution planning, test-driven implementation, and comprehensive verification before committing.
+Module 3a : I built one tool function with three parts: GetMyExpenseClaimsInput (empty Pydantic model), read_expense_claims() (CSV filter and sort), and get_my_expense_claims() (MCP tool with detailed docstring). I followed the G.U.I.D.E. classroom workflow: wrote requirements with guardrails, created an execution plan (only server.py changes), wrote a code generation plan with checkboxes, implemented and ticked each step, ran all tests (pytest, tools_check, check.py), documented results, then committed. The workflow kept me from writing code before you approved the design, and the checklist at each stage caught gaps before testing.
